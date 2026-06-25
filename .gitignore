@@ -1,0 +1,7 @@
+/.dmypy.json
+/.transcript_cache/
+/CLAUDE.local.md
+/models/
+*bin
+*mp4
+*wav
