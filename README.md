@@ -1,8 +1,8 @@
 # supercut
 
-Build a "supercut" from one or more long videos: find every spoken occurrence of a
-target word (default `beautiful`), cut the precise clip around each one, stamp a
-running count overlay on it, and concatenate them all into a single output video.
+Build a "supercut" from one or more long videos: find every spoken occurrence of a target
+word, cut the precise clip around each one, stamp a running count overlay on it, and
+concatenate them all into a single output video.
 
 The headline challenge is **scale**: inputs are multi-hour recordings, so nothing in
 the pipeline may load a whole audio or video file into memory, and a transcription
@@ -14,6 +14,11 @@ videos ──> extract audio ──> transcribe (whisper.cpp) ──> match word
 output <── concat <── cut + overlay (ffmpeg) <── keep primary speaker <── merge windows <── forced-align timestamps
 ```
 
+
+## Disclaimer
+
+Extremely vibecoded. I have lost track of the exact code that is in this repo.
+
 ## Quick start
 
 ```bash
@@ -21,7 +26,7 @@ uv run supercut.py day1.mp4 day2.mp4 \
     --word beautiful \
     --model models/ggml-medium.en.bin \
     --vad-model models/ggml-silero-v5.1.2.bin \
-    -o beautiful_supercut.mp4
+    -o supercut.mp4
 ```
 
 Audio is inferred per video as `<video>.wav` (extracted on first run if missing). The
@@ -281,8 +286,8 @@ the transcript.
 | Flag | Default | Notes |
 | --- | --- | --- |
 | `videos` (positional) | — | one or more source videos, processed in order; audio is inferred per video as `<video>.wav` (extracted if missing) |
-| `-o`, `--output` | `beautiful_supercut.mp4` | output path |
-| `--word` | `beautiful` | matches the word **and variants** (normalized prefix match) |
+| `-o`, `--output` | `supercut.mp4` | output path |
+| `--word` | - | matches the word **and variants** (normalized prefix match) |
 | `--pad` | `0.0` | seconds of padding before/after each match |
 | `--all-speakers` | off | keep every speaker's clips. By **default** only the primary speaker's clips are kept (clips clustered by voice, largest cluster wins) |
 | `--dedup` | off | drop acoustically near-duplicate clips when there are more than ~120; auto-scales to land around that |

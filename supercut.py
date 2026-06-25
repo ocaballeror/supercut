@@ -634,8 +634,8 @@ def build_windows(
 
     Returns a sorted list of non-overlapping (start, end, count) windows so the
     supercut never plays the same span of footage twice. `count` is how many word
-    occurrences were merged into the window, so a clip holding "beautiful
-    beautiful" advances the counter by two.
+    occurrences were merged into the window, so a clip holding "word word" advances
+    the counter by two.
     """
     windows = sorted(
         (max(0.0, start - pad), end + pad + (random.random() * 0.1))
@@ -826,13 +826,13 @@ def parse_args() -> argparse.Namespace:
         "-o",
         "--output",
         type=Path,
-        default=Path("beautiful_supercut.mp4"),
-        help="output supercut path (default: beautiful_supercut.mp4)",
+        default=Path("supercut.mp4"),
+        help="output supercut path (default: supercut.mp4)",
     )
     p.add_argument(
         "--word",
-        default="beautiful",
-        help="word to match; matches this word + variants (default: beautiful)",
+        required=True,
+        help="word to match; matches this word + variants",
     )
     p.add_argument(
         "--pad",
@@ -1002,7 +1002,7 @@ def main() -> None:
             speaker_box.append(speaker.SpeakerEmbedder())
         return speaker_box[0]
 
-    workdir = Path(tempfile.mkdtemp(prefix="beautiful_"))
+    workdir = Path(tempfile.mkdtemp(prefix="supercut_"))
     try:
         # Per-video windows, in order. Each window is (start, end, match_count).
         video_windows: list[tuple[Path, list[tuple[float, float, int]]]] = []
@@ -1101,7 +1101,9 @@ def main() -> None:
                     desc=f"speaker-embedding {video.name}",
                 )
                 rows.extend(
-                    embeds if isinstance(embeds, list) else embeds.detach().cpu().tolist()
+                    embeds
+                    if isinstance(embeds, list)
+                    else embeds.detach().cpu().tolist()
                 )
                 provenance.extend((vi, wi) for wi in range(len(windows)))
             kept = {provenance[i] for i in speaker.select_primary(rows)}
@@ -1146,10 +1148,14 @@ def main() -> None:
                     desc=f"embedding {video.name}",
                 )
                 rows.extend(
-                    embeds if isinstance(embeds, list) else embeds.detach().cpu().tolist()
+                    embeds
+                    if isinstance(embeds, list)
+                    else embeds.detach().cpu().tolist()
                 )
                 provenance.extend((vi, wi) for wi in range(len(windows)))
-            kept = {provenance[i] for i in dedup.select_survivors(rows, DEFAULT_DEDUP_MAX)}
+            kept = {
+                provenance[i] for i in dedup.select_survivors(rows, DEFAULT_DEDUP_MAX)
+            }
             video_windows = [
                 (video, [w for wi, w in enumerate(windows) if (vi, wi) in kept])
                 for vi, (video, windows) in enumerate(video_windows)
